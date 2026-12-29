@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Project Docs">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Project Docs">
+    <meta name="msapplication-TileColor" content="#0284c7">
+    <meta name="theme-color" content="#0284c7">
+    <link id="pwa-manifest-link" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Project%20Docs%22%7D">
+    <link id="pwa-apple-icon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20180%20180%27%3E%3Crect%20width%3D%27180%27%20height%3D%27180%27%20rx%3D%2736%27%20fill%3D%27%230284c7%27/%3E%3C/svg%3E">
+    <title>نظام مستندات المشاريع | Project Docs</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        arabic: ['Cairo', 'sans-serif'],
+                        latin: ['Inter', 'sans-serif']
+                    },
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff', 100: '#e0f2fe', 200: '#bae6fd',
+                            500: '#0ea5e9', 600: '#0284c7', 700: '#0369a1',
+                            800: '#075985', 900: '#0c4a6e'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Cairo', 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        html[lang="en"] body { font-family: 'Inter', 'Cairo', sans-serif; }
+        .pb-safe { padding-bottom: env(safe-area-inset-bottom, 1rem); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed top-4 left-4 right-4 sm:left-auto sm:right-4 sm:w-80 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== LOGIN SCREEN ==================== -->
+    <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-primary-50 via-white to-slate-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+        <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 relative overflow-hidden">
+            <!-- Top Lang & Theme Buttons -->
+            <div class="flex items-center justify-between mb-6">
+                <button type="button" onclick="toggleLanguage()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-extrabold flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-globe text-primary-600 dark:text-primary-400"></i>
+                    <span id="lang-btn-login">English</span>
+                </button>
+                <button type="button" onclick="toggleTheme()" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-amber-400 flex items-center justify-center transition">
+                    <i id="login-theme-icon" class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-primary-600 text-white flex items-center justify-center text-2xl shadow-lg shadow-primary-600/30">
+                    <i class="fa-solid fa-folder-tree"></i>
+                </div>
+                <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white" data-i18n="appTitle">نظام مستندات المشاريع</h1>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1" data-i18n="appSubtitle">تطبيق الهواتف الذكية لإدارة الاستلامات والتركيبات</p>
+            </div>
+
+            <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5" data-i18n="usernameLabel">اسم المستخدم</label>
+                    <input type="text" id="login-username" required autocomplete="username" placeholder="admin"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base outline-none focus:ring-2 focus:ring-primary-500 transition">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5" data-i18n="passwordLabel">كلمة المرور</label>
+                    <div class="relative">
+                        <input type="password" id="login-password" required autocomplete="current-password" placeholder="••••••••"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base outline-none focus:ring-2 focus:ring-primary-500 transition">
+                        <button type="button" onclick="togglePasswordVisibility('login-password', this)" class="absolute inset-y-0 left-0 px-3 flex items-center text-slate-400 hover:text-slate-600">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs pt-1">
+                    <label class="flex items-center gap-2 cursor-pointer font-semibold text-slate-600 dark:text-slate-300">
+                        <input type="checkbox" id="remember-me" class="w-4 h-4 rounded text-primary-600 focus:ring-primary-500">
+                        <span data-i18n="rememberMe">حفظ كلمة المرور</span>
+                    </label>
+                    <button type="button" onclick="openForgotModal()" class="font-bold text-primary-600 dark:text-primary-400 hover:underline" data-i18n="forgotPass">نسيت كلمة المرور؟</button>
+                </div>
+
+                <button type="submit" class="w-full py-3.5 rounded-xl bg-primary-600 hover:bg-primary-700 active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-primary-600/25 transition" data-i18n="loginBtn">تسجيل الدخول</button>
+            </form>
+
+            <!-- Demo Accounts -->
+            <div class="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800">
+                <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-3 text-center" data-i18n="demoTitle">حسابات تجريبية (اضغط للتعبئة السريعة):</p>
+                <div class="grid grid-cols-2 gap-2.5 text-xs">
+                    <button type="button" onclick="fillDemo('admin', 'admin123')"
+                        class="p-3 rounded-xl border border-primary-200 dark:border-primary-800 bg-primary-50 dark:bg-primary-900/20 active:scale-95 text-start transition">
+                        <div class="font-bold text-primary-700 dark:text-primary-300"><i class="fa-solid fa-shield-halved mx-1"></i><span data-i18n="demoAdmin">مدير النظام</span></div>
+                        <div class="text-slate-600 dark:text-slate-400 mt-0.5 font-mono">admin / admin123</div>
+                    </button>
+                    <button type="button" onclick="fillDemo('engineer1', '123456')"
+                        class="p-3 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-900/20 active:scale-95 text-start transition">
+                        <div class="font-bold text-emerald-700 dark:text-emerald-300"><i class="fa-solid fa-helmet-safety mx-1"></i><span data-i18n="demoEngineer">مهندس موقع</span></div>
+                        <div class="text-slate-600 dark:text-slate-400 mt-0.5 font-mono">engineer1 / 123456</div>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN APP ==================== -->
+    <div id="main-app" class="hidden min-h-screen flex flex-col pb-24 md:pb-8">
+        <!-- Sticky Header -->
+        <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+            <div class="w-full px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-primary-600 text-white flex items-center justify-center shadow-md shadow-primary-600/20 shrink-0">
+                        <i class="fa-solid fa-folder-tree"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-sm sm:text-base font-extrabold leading-tight" data-i18n="headerTitle">مستندات المشاريع</h1>
+                        <p class="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400" data-i18n="headerSubtitle">إدارة الاستلامات والضمان السنوي</p>
+                    </div>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+                    <button onclick="switchTab('projects')" id="tab-btn-projects" class="px-4 py-1.5 rounded-lg text-sm font-bold transition flex items-center gap-2 bg-white dark:bg-slate-700 text-primary-700 dark:text-white shadow-sm">
+                        <i class="fa-solid fa-diagram-project"></i> <span data-i18n="navProjects">المشاريع</span>
+                    </button>
+                    <button onclick="switchTab('users')" id="tab-btn-users" class="px-4 py-1.5 rounded-lg text-sm font-bold transition flex items-center gap-2 text-slate-600 dark:text-slate-300">
+                        <i class="fa-solid fa-users-gear"></i> <span data-i18n="navUsers">المستخدمين</span>
+                    </button>
+                    <button onclick="switchTab('share')" id="tab-btn-share" class="px-4 py-1.5 rounded-lg text-sm font-bold transition flex items-center gap-2 text-slate-600 dark:text-slate-300">
+                        <i class="fa-solid fa-share-nodes"></i> <span data-i18n="navShare">المشاركة والميل</span>
+                    </button>
+                    <button onclick="switchTab('account')" id="tab-btn-account" class="px-4 py-1.5 rounded-lg text-sm font-bold transition flex items-center gap-2 text-slate-600 dark:text-slate-300">
+                        <i class="fa-solid fa-user-circle"></i> <span data-i18n="navAccount">حسابي</span>
+                    </button>
+                </nav>
+
+                <!-- Quick Actions -->
+                <div class="flex items-center gap-2">
+                    <button onclick="triggerInstallApp()" id="btn-install-header" class="hidden px-3 h-9 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-extrabold items-center gap-1.5 shadow-sm transition">
+                        <i class="fa-solid fa-download"></i> <span data-i18n="installAppBtn">تثبيت</span>
+                    </button>
+                    <button onclick="toggleLanguage()" class="px-3 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-extrabold flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-globe text-primary-600 dark:text-primary-400"></i>
+                        <span id="lang-btn-header">EN</span>
+                    </button>
+                    <button onclick="toggleTheme()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-amber-400 flex items-center justify-center transition">
+                        <i id="theme-icon" class="fa-solid fa-moon"></i>
+                    </button>
+                    <button onclick="logout()" class="hidden sm:flex px-3 h-9 rounded-xl bg-red-50 hover:bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 text-xs font-bold items-center gap-1.5 transition">
+                        <i class="fa-solid fa-right-from-bracket"></i> <span data-i18n="logoutShort">خروج</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="w-full px-4 sm:px-6 lg:px-8 py-5 flex-1">
+
+            <!-- ===== TAB: PROJECTS ===== -->
+            <section id="tab-projects" class="space-y-5">
+                <!-- Stats Grid -->
+                <div id="stats-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+                <!-- Search & Add Bar -->
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <div class="relative flex-1">
+                        <i class="fa-solid fa-magnifying-glass absolute top-1/2 -translate-y-1/2 start-3.5 text-slate-400"></i>
+                        <input type="text" id="search-projects" oninput="renderProjects()" placeholder="ابحث باسم المشروع أو العميل أو الكود..."
+                            class="w-full ps-10 pe-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm outline-none focus:ring-2 focus:ring-primary-500">
+                    </div>
+                    <button onclick="openProjectModal()" id="btn-add-project" class="px-5 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 active:scale-95 text-white text-sm font-bold shadow-md flex items-center justify-center gap-2 shrink-0 transition">
+                        <i class="fa-solid fa-plus"></i> <span data-i18n="addProjectBtn">إضافة مشروع جديد</span>
+                    </button>
+                </div>
+
+                <!-- Projects Container -->
+                <div id="projects-container" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+            </section>
+
+            <!-- ===== TAB: USERS ===== -->
+            <section id="tab-users" class="hidden space-y-4">
+                <div class="flex items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg font-extrabold flex items-center gap-2">
+                            <i class="fa-solid fa-users-gear text-primary-600"></i> <span data-i18n="usersTitle">إدارة المستخدمين والصلاحيات</span>
+                        </h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="usersSubtitle">إضافة وتعديل وحذف المستخدمين وكلمات المرور</p>
+                    </div>
+                    <button onclick="openUserModal()" id="btn-add-user" class="px-4 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs sm:text-sm font-bold shadow-md flex items-center gap-1.5 shrink-0">
+                        <i class="fa-solid fa-user-plus"></i> <span data-i18n="addBtn">إضافة</span>
+                    </button>
+                </div>
+                <div id="users-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+            </section>
+
+            <!-- ===== TAB: SHARE & EMAIL ===== -->
+            <section id="tab-share" class="hidden space-y-5">
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-lg font-extrabold flex items-center gap-2">
+                                <i class="fa-solid fa-envelope-open-text text-primary-600"></i> <span data-i18n="shareTitle">الربط بالبريد الإلكتروني وروابط المشاركة</span>
+                            </h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="shareSubtitle">إرسال تقارير التحديثات الفورية ومواعيد الاستلام النهائي، وإنشاء روابط مشاركة آمنة.</p>
+                        </div>
+                        <button onclick="sendEmailSummary('all')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-md flex items-center justify-center gap-2 shrink-0">
+                            <i class="fa-solid fa-paper-plane"></i> <span data-i18n="sendFullReport">إرسال تقرير شامل بالإيميل</span>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-100 dark:border-slate-800">
+                        <div class="space-y-3">
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300" data-i18n="reportEmailLabel">البريد الإلكتروني المستلم للتقارير</label>
+                            <div class="flex gap-2">
+                                <input type="email" id="default-report-email" placeholder="manager@company.com"
+                                    class="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-primary-500">
+                                <button onclick="saveReportEmail()" class="px-4 py-2.5 rounded-xl bg-primary-600 text-white text-xs font-bold" data-i18n="saveBtn">حفظ</button>
+                            </div>
+                            <label class="flex items-center gap-2 text-xs font-bold text-slate-600 dark:text-slate-300 cursor-pointer pt-1">
+                                <input type="checkbox" id="auto-email-sync" onchange="toggleAutoEmailSync()" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
+                                <span data-i18n="autoEmailSyncLabel">تحديث مستمر عبر البريد عند أي تغيير</span>
+                            </label>
+                        </div>
+
+                        <div class="space-y-3">
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300" data-i18n="shareLinkLabel">مشاركة سريعة</label>
+                            <div class="flex gap-2">
+                                <input type="url" id="custom-share-url" oninput="updateSharePreview()" placeholder="https://your-site.com"
+                                    class="flex-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs outline-none focus:ring-2 focus:ring-primary-500">
+                                <button onclick="saveShareUrl()" class="px-3 py-2 rounded-xl bg-primary-600 text-white text-xs font-bold" data-i18n="saveBtn">حفظ</button>
+                            </div>
+                            <label class="flex items-center gap-2 text-xs font-bold text-slate-600 dark:text-slate-300 cursor-pointer">
+                                <input type="checkbox" id="include-snapshot-link" checked onchange="updateSharePreview()" class="w-4 h-4 rounded text-primary-600 focus:ring-primary-500">
+                                <span data-i18n="includeSnapshotLabel">تضمين نسخة البيانات الحالية داخل الرابط</span>
+                            </label>
+                            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1.5">
+                                <div class="flex items-center justify-between text-[11px] font-bold">
+                                    <span class="text-slate-500 dark:text-slate-400" data-i18n="generatedLinkLabel">الرابط الجاهز للمشاركة:</span>
+                                    <span id="share-link-status" class="px-2 py-0.5 rounded-full text-[10px]"></span>
+                                </div>
+                                <input type="text" id="share-link-preview" readonly onclick="this.select()"
+                                    class="w-full px-2.5 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-mono outline-none">
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="copyShareLink()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-bold flex items-center gap-1.5">
+                                    <i class="fa-solid fa-link text-primary-600"></i> <span data-i18n="copyLink">نسخ الرابط</span>
+                                </button>
+                                <button onclick="copyReportText()" class="px-4 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 text-xs font-bold flex items-center gap-1.5">
+                                    <i class="fa-solid fa-copy"></i> <span data-i18n="copyReport">نسخ التقرير</span>
+                                </button>
+                                <button onclick="shareWhatsApp()" class="px-4 py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center gap-1.5">
+                                    <i class="fa-brands fa-whatsapp text-base"></i> WhatsApp
+                                </button>
+                                <button onclick="sendEmailSummary()" class="px-4 py-2.5 rounded-xl bg-sky-50 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300 text-xs font-bold flex items-center gap-1.5">
+                                    <i class="fa-solid fa-envelope"></i> <span data-i18n="shareEmailBtn">إيميل</span>
+                                </button>
+                                <button onclick="nativeShare()" class="px-4 py-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 text-xs font-bold flex items-center gap-1.5">
+                                    <i class="fa-solid fa-share-from-square"></i> <span data-i18n="shareDevice">مشاركة</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Master PC File Sync Box -->
+                    <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-sm font-extrabold flex items-center gap-2">
+                                <i class="fa-solid fa-laptop-file text-primary-600"></i>
+                                <span data-i18n="pcSyncTitle">مزامنة الملف الرئيسي على الكمبيوتر</span>
+                            </h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="pcSyncDesc">
+                                احفظ نسخة احتياطية رئيسية بصيغة JSON على جهازك أو استورد التحديثات منها لمزامنة البيانات مع رابط المشاركة.
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap gap-2 shrink-0">
+                            <button onclick="exportMasterFile()" class="px-4 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold flex items-center gap-1.5">
+                                <i class="fa-solid fa-download"></i> <span data-i18n="exportMasterBtn">حفظ الملف الرئيسي</span>
+                            </button>
+                            <button onclick="triggerImportMasterFile()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-bold flex items-center gap-1.5">
+                                <i class="fa-solid fa-upload text-emerald-600"></i> <span data-i18n="importMasterBtn">استيراد من الكمبيوتر</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Activity Log -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <h3 class="text-sm font-extrabold mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-clock-rotate-left text-primary-600"></i> <span data-i18n="activityTitle">سجل النشاطات والتحديثات</span>
+                    </h3>
+                    <div id="activity-log-container" class="space-y-2 max-h-72 overflow-y-auto text-xs"></div>
+                </div>
+            </section>
+
+            <!-- ===== TAB: ACCOUNT ===== -->
+            <section id="tab-account" class="hidden max-w-xl mx-auto space-y-4">
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm text-center">
+                    <div class="w-16 h-16 mx-auto rounded-full bg-primary-100 dark:bg-primary-900/40 text-primary-600 dark:text-primary-400 flex items-center justify-center text-2xl font-extrabold mb-3">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <h2 id="profile-name" class="text-lg font-extrabold"></h2>
+                    <p id="profile-email" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-mono"></p>
+                    <span id="profile-role-badge" class="inline-block mt-2 px-3 py-1 rounded-full text-xs font-bold"></span>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
+                    <h3 class="text-sm font-extrabold px-1" data-i18n="accountPermsTitle">صلاحيات حسابك الحالية</h3>
+                    <div id="profile-permissions-list" class="space-y-2 text-xs"></div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-2 border border-slate-200 dark:border-slate-800 shadow-sm divide-y divide-slate-100 dark:divide-slate-800">
+                    <button onclick="triggerInstallApp()" class="w-full flex items-center justify-between p-3.5 text-sm font-bold text-primary-600 dark:text-primary-400">
+                        <span class="flex items-center gap-3"><i class="fa-solid fa-download text-lg"></i> <span data-i18n="installAppFull">تثبيت التطبيق (أندرويد / آيفون / كمبيوتر)</span></span>
+                        <i class="fa-solid fa-chevron-left text-xs"></i>
+                    </button>
+                    <button onclick="toggleLanguage()" class="w-full flex items-center justify-between p-3.5 text-sm font-bold">
+                        <span class="flex items-center gap-3"><i class="fa-solid fa-globe text-indigo-600 text-lg"></i> <span data-i18n="switchLangLabel">تغيير اللغة (عربي / English)</span></span>
+                        <span id="lang-btn-account" class="text-xs font-extrabold text-primary-600 dark:text-primary-400">EN</span>
+                    </button>
+                    <button onclick="toggleTheme()" class="w-full flex items-center justify-between p-3.5 text-sm font-bold">
+                        <span class="flex items-center gap-3"><i class="fa-solid fa-circle-half-stroke text-primary-600 text-lg"></i> <span data-i18n="toggleThemeLabel">تبديل الوضع الليلي / النهاري</span></span>
+                        <i class="fa-solid fa-chevron-left text-slate-400 text-xs"></i>
+                    </button>
+                    <button onclick="logout()" class="w-full flex items-center justify-between p-3.5 text-sm font-bold text-red-600 dark:text-red-400">
+                        <span class="flex items-center gap-3"><i class="fa-solid fa-right-from-bracket text-lg"></i> <span data-i18n="logoutLabel">تسجيل الخروج من الحساب</span></span>
+                        <i class="fa-solid fa-chevron-left text-red-400 text-xs"></i>
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- Mobile Bottom Navigation -->
+        <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 pb-safe">
+            <div class="grid grid-cols-5 h-16 items-center px-1">
+                <button onclick="switchTab('projects')" id="mob-nav-projects" class="flex flex-col items-center justify-center gap-1 py-1 text-primary-600 dark:text-primary-400">
+                    <i class="fa-solid fa-diagram-project text-lg"></i>
+                    <span class="text-[10px] font-bold" data-i18n="navProjects">المشاريع</span>
+                </button>
+                <button onclick="switchTab('users')" id="mob-nav-users" class="flex flex-col items-center justify-center gap-1 py-1 text-slate-500 dark:text-slate-400">
+                    <i class="fa-solid fa-users-gear text-lg"></i>
+                    <span class="text-[10px] font-bold" data-i18n="navUsers">المستخدمين</span>
+                </button>
+                <button onclick="openProjectModal()" class="flex flex-col items-center justify-center gap-1 py-1 text-slate-500 active:scale-95">
+                    <div class="w-10 h-10 rounded-full bg-primary-600 text-white flex items-center justify-center shadow-lg -mt-4">
+                        <i class="fa-solid fa-plus text-base"></i>
+                    </div>
+                    <span class="text-[10px] font-bold" data-i18n="addBtn">إضافة</span>
+                </button>
+                <button onclick="switchTab('share')" id="mob-nav-share" class="flex flex-col items-center justify-center gap-1 py-1 text-slate-500 dark:text-slate-400">
+                    <i class="fa-solid fa-share-nodes text-lg"></i>
+                    <span class="text-[10px] font-bold" data-i18n="navShareShort">المشاركة</span>
+                </button>
+                <button onclick="switchTab('account')" id="mob-nav-account" class="flex flex-col items-center justify-center gap-1 py-1 text-slate-500 dark:text-slate-400">
+                    <i class="fa-solid fa-user-circle text-lg"></i>
+                    <span class="text-[10px] font-bold" data-i18n="navAccount">حسابي</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- Project Modal -->
+    <div id="project-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="w-full sm:max-w-lg bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 id="project-modal-title" class="text-lg font-extrabold" data-i18n="addProjectBtn">إضافة مشروع جديد</h3>
+                <button onclick="closeModal('project-modal')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="saveProject(event)" class="space-y-3.5">
+                <input type="hidden" id="proj-id">
+                <div>
+                    <label class="block text-xs font-bold mb-1" data-i18n="projNameLabel">اسم المشروع *</label>
+                    <input type="text" id="proj-name" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-primary-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1" data-i18n="projClientLabel">العميل</label>
+                        <input type="text" id="proj-client" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-primary-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1" data-i18n="projCodeLabel">كود المشروع</label>
+                        <input type="text" id="proj-code" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-primary-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1" data-i18n="installDateLabel">تاريخ إنهاء التركيبات:</label>
+                    <input type="date" id="proj-install-date" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-primary-500">
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="closeModal('project-modal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm" data-i18n="cancel">إلغاء</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-primary-600 text-white font-bold text-sm" data-i18n="saveBtn">حفظ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- User Modal -->
+    <div id="user-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="w-full sm:max-w-lg bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 id="user-modal-title" class="text-lg font-extrabold" data-i18n="addBtn">إضافة مستخدم</h3>
+                <button onclick="closeModal('user-modal')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="saveUser(event)" class="space-y-3.5">
+                <input type="hidden" id="usr-id">
+                <div>
+                    <label class="block text-xs font-bold mb-1" data-i18n="fullnameLabel">الاسم الكامل *</label>
+                    <input type="text" id="usr-fullname" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-primary-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1" data-i18n="usernameLabel">اسم المستخدم</label>
+                        <input type="text" id="usr-username" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-primary-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1" data-i18n="passwordLabel">كلمة المرور</label>
+                        <input type="text" id="usr-password" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-primary-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1" data-i18n="personalEmailLabel">البريد الإلكتروني الشخصي (لاستعادة كلمة المرور) *</label>
+                    <input type="email" id="usr-email" required placeholder="user@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-primary-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1" data-i18n="roleLabel">الصلاحية</label>
+                    <select id="usr-role" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-primary-500">
+                        <option value="admin">Admin / مدير النظام</option>
+                        <option value="editor">Editor / مهندس محرر</option>
+                        <option value="viewer">Viewer / مراقب فقط</option>
+                    </select>
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="closeModal('user-modal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm" data-i18n="cancel">إلغاء</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-primary-600 text-white font-bold text-sm" data-i18n="saveBtn">حفظ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Forgot Password Modal -->
+    <div id="forgot-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="w-full sm:max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-extrabold" data-i18n="resetTitle">استعادة كلمة المرور</h3>
+                <button onclick="closeModal('forgot-modal')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="resetDesc">أدخل اسم المستخدم أو البريد الإلكتروني الشخصي المسجل، وسيتم توليد كلمة مرور جديدة وإرسالها عبر تطبيق البريد الإلكتروني.</p>
+            <form onsubmit="handleForgotPassword(event)" class="space-y-3">
+                <input type="text" id="forgot-input" required placeholder="username or email@domain.com"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-primary-500">
+                <div class="flex gap-2">
+                    <button type="button" onclick="closeModal('forgot-modal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm" data-i18n="cancel">إلغاء</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-primary-600 text-white font-bold text-sm" data-i18n="sendNewPass">إرسال كلمة جديدة</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Hidden File Input -->
+    <input type="file" id="hidden-file-input" class="hidden" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx" onchange="handleFileSelected(event)">
+    <input type="file" id="master-json-input" class="hidden" accept=".json,application/json" onchange="handleMasterFileImport(event)">
+
+    <script>
+        // ==================== STORAGE KEYS ====================
+        const KEY_USERS = 'pds_users_v2';
+        const KEY_PROJECTS = 'pds_projects_v2';
+        const KEY_LOGS = 'pds_logs_v2';
+        const KEY_LANG = 'pds_lang_v2';
+        const KEY_THEME = 'pds_theme_v2';
+        const KEY_REMEMBER = 'pds_remember_v2';
+        const KEY_EMAIL = 'pds_report_email_v2';
+        const KEY_AUTO_EMAIL = 'pds_auto_email_v2';
+        const KEY_SHARE_URL = 'pds_share_url_v2';
+        const KEY_SESSION = 'pds_session_v2';
+
+        // ==================== DOCUMENT TYPES ====================
+        const DOC_TYPES = [
+            { key: 'siteHandover', ar: 'استلام موقع', en: 'Site Handover', icon: 'fa-map-location-dot', color: 'text-sky-600' },
+            { key: 'installationDone', ar: 'إنهاء تركيبات', en: 'Installation Complete', icon: 'fa-screwdriver-wrench', color: 'text-amber-600' },
+            { key: 'initialAcceptance', ar: 'استلام ابتدائي', en: 'Initial Acceptance', icon: 'fa-clipboard-check', color: 'text-indigo-600' },
+            { key: 'testing', ar: 'اختبار وتشغيل', en: 'Testing & Comm.', icon: 'fa-vial-circle-check', color: 'text-purple-600' },
+            { key: 'finalAcceptance', ar: 'استلام نهائي (+1 سنة)', en: 'Final Acceptance (+1 yr)', icon: 'fa-award', color: 'text-emerald-600' }
+        ];
+
+        // ==================== I18N DICTIONARY ====================
+        const I18N = {
+            ar: {
+                appTitle: 'نظام مستندات المشاريع',
+                appSubtitle: 'تطبيق الهواتف الذكية لإدارة الاستلامات والتركيبات',
+                usernameLabel: 'اسم المستخدم',
+                passwordLabel: 'كلمة المرور',
+                fullnameLabel: 'الاسم الكامل *',
+                roleLabel: 'الصلاحية',
+                rememberMe: 'حفظ كلمة المرور',
+                forgotPass: 'نسيت كلمة المرور؟',
+                loginBtn: 'تسجيل الدخول',
+                demoTitle: 'حسابات تجريبية (اضغط للتعبئة السريعة):',
+                demoAdmin: 'مدير النظام',
+                demoEngineer: 'مهندس موقع',
+                headerTitle: 'مستندات المشاريع',
+                headerSubtitle: 'إدارة الاستلامات والضمان السنوي',
+                navProjects: 'المشاريع',
+                navUsers: 'المستخدمين',
+                navShare: 'المشاركة والميل',
+                navShareShort: 'المشاركة',
+                navAccount: 'حسابي',
+                logoutShort: 'خروج',
+                addProjectBtn: 'إضافة مشروع جديد',
+                addBtn: 'إضافة',
+                saveBtn: 'حفظ',
+                cancel: 'إلغاء',
+                projNameLabel: 'اسم المشروع *',
+                projClientLabel: 'العميل',
+                projCodeLabel: 'كود المشروع',
+                usersTitle: 'إدارة المستخدمين والصلاحيات',
+                usersSubtitle: 'إضافة وتعديل وحذف المستخدمين وكلمات المرور',
+                shareTitle: 'الربط بالبريد الإلكتروني وروابط المشاركة',
+                shareSubtitle: 'إرسال تقارير التحديثات الفورية ومواعيد الاستلام النهائي، وإنشاء روابط مشاركة آمنة.',
+                sendFullReport: 'إرسال تقرير شامل بالإيميل',
+                reportEmailLabel: 'البريد الإلكتروني المستلم للتقارير',
+                autoEmailSyncLabel: 'تحديث مستمر عبر البريد عند أي تغيير',
+                shareLinkLabel: 'مشاركة سريعة',
+                copyLink: 'نسخ الرابط',
+                copyReport: 'نسخ التقرير',
+                shareEmailBtn: 'إيميل',
+                shareDevice: 'مشاركة',
+                includeSnapshotLabel: 'تضمين نسخة البيانات الحالية داخل الرابط',
+                generatedLinkLabel: 'الرابط الجاهز للمشاركة:',
+                linkReady: 'جاهز للمشاركة',
+                linkNeedsHost: 'أضف رابط الاستضافة',
+                pcSyncTitle: 'مزامنة الملف الرئيسي على الكمبيوتر',
+                pcSyncDesc: 'احفظ نسخة احتياطية رئيسية بصيغة JSON على جهازك أو استورد التحديثات منها لمزامنة البيانات مع رابط المشاركة.',
+                exportMasterBtn: 'حفظ الملف الرئيسي',
+                importMasterBtn: 'استيراد من الكمبيوتر',
+                activityTitle: 'سجل النشاطات والتحديثات',
+                accountPermsTitle: 'صلاحيات حسابك الحالية',
+                switchLangLabel: 'تغيير اللغة (عربي / English)',
+                toggleThemeLabel: 'تبديل الوضع الليلي / النهاري',
+                logoutLabel: 'تسجيل الخروج من الحساب',
+                searchPlaceholder: 'ابحث باسم المشروع أو العميل أو الكود...',
+                statProjects: 'المشاريع',
+                statDocs: 'المستندات',
+                statDue: 'مستحق نهائي',
+                statCompleted: 'مكتمل نهائياً',
+                noFiles: 'لا توجد ملفات',
+                addFileBtn: 'إضافة ملف',
+                installDateLabel: 'تاريخ إنهاء التركيبات:',
+                finalAcceptanceLabel: 'الاستلام النهائي (+1 سنة):',
+                personalEmailLabel: 'البريد الإلكتروني الشخصي (لاستعادة كلمة المرور) *',
+                resetTitle: 'استعادة كلمة المرور',
+                resetDesc: 'أدخل اسم المستخدم أو البريد الإلكتروني الشخصي المسجل، وسيتم توليد كلمة مرور جديدة وإرسالها عبر تطبيق البريد الإلكتروني.',
+                sendNewPass: 'إرسال كلمة جديدة',
+                statusPending: 'قيد الضمان',
+                statusDue: 'مستحق الآن',
+                statusDone: 'مكتمل نهائياً',
+                noProjects: 'لا توجد مشاريع مطابقة حالياً.',
+                installAppBtn: 'تثبيت',
+                installAppFull: 'تثبيت التطبيق (أندرويد / آيفون / كمبيوتر)',
+                iosInstallHint: 'على آيفون/آيباد: اضغط زر المشاركة (Share) ثم اختر "إضافة إلى الشاشة الرئيسية".',
+                installNotReady: 'لتفعيل التثبيت التلقائي على أندرويد والكمبيوتر، افتح الصفحة عبر HTTPS (مثل Netlify أو GitHub Pages).'
+            },
+            en: {
+                appTitle: 'Project Docs System',
+                appSubtitle: 'Mobile app for handovers & installation tracking',
+                usernameLabel: 'Username',
+                passwordLabel: 'Password',
+                fullnameLabel: 'Full Name *',
+                roleLabel: 'Role / Permission',
+                rememberMe: 'Remember password',
+                forgotPass: 'Forgot password?',
+                loginBtn: 'Sign In',
+                demoTitle: 'Demo accounts (tap to autofill):',
+                demoAdmin: 'System Admin',
+                demoEngineer: 'Site Engineer',
+                headerTitle: 'Project Docs',
+                headerSubtitle: 'Handovers & annual warranty tracking',
+                navProjects: 'Projects',
+                navUsers: 'Users',
+                navShare: 'Share & Email',
+                navShareShort: 'Share',
+                navAccount: 'Account',
+                logoutShort: 'Logout',
+                addProjectBtn: 'Add New Project',
+                addBtn: 'Add',
+                saveBtn: 'Save',
+                cancel: 'Cancel',
+                projNameLabel: 'Project Name *',
+                projClientLabel: 'Client',
+                projCodeLabel: 'Project Code',
+                usersTitle: 'Users & Permissions',
+                usersSubtitle: 'Add, edit, and delete users and passwords',
+                shareTitle: 'Email Sync & Shareable Links',
+                shareSubtitle: 'Send instant update reports, final acceptance dates, and generate secure share links.',
+                sendFullReport: 'Send Full Report via Email',
+                reportEmailLabel: 'Report Recipient Email',
+                autoEmailSyncLabel: 'Continuous email updates on every change',
+                shareLinkLabel: 'Quick Share',
+                copyLink: 'Copy Link',
+                copyReport: 'Copy Report',
+                shareEmailBtn: 'Email',
+                shareDevice: 'Share',
+                includeSnapshotLabel: 'Include current data snapshot in link',
+                generatedLinkLabel: 'Ready-to-share link:',
+                linkReady: 'Ready',
+                linkNeedsHost: 'Add hosted URL',
+                pcSyncTitle: 'Master File Sync on PC',
+                pcSyncDesc: 'Save a master JSON backup on your computer or import updates from it to sync with your share link.',
+                exportMasterBtn: 'Save Master File',
+                importMasterBtn: 'Import from PC',
+                activityTitle: 'Activity & Updates Log',
+                accountPermsTitle: 'Your Current Permissions',
+                switchLangLabel: 'Switch Language (العربية / EN)',
+                toggleThemeLabel: 'Toggle Dark / Light Mode',
+                logoutLabel: 'Sign Out',
+                searchPlaceholder: 'Search by project name, client, or code...',
+                statProjects: 'Projects',
+                statDocs: 'Documents',
+                statDue: 'Final Due',
+                statCompleted: 'Completed',
+                noFiles: 'No files',
+                addFileBtn: 'Add File',
+                installDateLabel: 'Installation Date:',
+                finalAcceptanceLabel: 'Final Acceptance (+1 yr):',
+                personalEmailLabel: 'Personal Email (for password recovery) *',
+                resetTitle: 'Reset Password',
+                resetDesc: 'Enter your registered username or personal email. A new temporary password will be generated and sent via your email app.',
+                sendNewPass: 'Send New Password',
+                statusPending: 'Under Warranty',
+                statusDue: 'Due Now',
+                statusDone: 'Completed',
+                noProjects: 'No matching projects found.',
+                installAppBtn: 'Install',
+                installAppFull: 'Install App (Android / iOS / PC)',
+                iosInstallHint: 'On iPhone/iPad: tap Share then "Add to Home Screen".',
+                installNotReady: 'For automatic install on Android & PC, host the page over HTTPS (e.g., Netlify or GitHub Pages).'
+            }
+        };
+
+        // ==================== STATE ====================
+        let currentLang = localStorage.getItem(KEY_LANG) || 'ar';
+        let currentUser = null;
+        let users = [];
+        let projects = [];
+        let logs = [];
+        let uploadTarget = null; // { projectId, docKey }
+        let deferredInstallPrompt = null;
+
+        // ==================== PWA INSTALLER ====================
+        function createAppIconDataUrl(size = 512) {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 512 512">
+                <rect width="512" height="512" rx="108" fill="#0284c7"/>
+                <path fill="#ffffff" d="M128 168c0-22.1 17.9-40 40-40h76l28 36h72c22.1 0 40 17.9 40 40v140c0 22.1-17.9 40-40 40H168c-22.1 0-40-17.9-40-40V168zm128 60v36h-36v32h36v36h32v-36h36v-32h-36v-36h-32z"/>
+            </svg>`;
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        }
+
+        function setupPWA() {
+            try {
+                const iconUrl = createAppIconDataUrl(512);
+                const appleIcon = document.getElementById('pwa-apple-icon');
+                if (appleIcon) appleIcon.href = iconUrl;
+
+                const manifest = {
+                    name: 'نظام مستندات المشاريع | Project Docs',
+                    short_name: 'Project Docs',
+                    start_url: (window.location.href || './').split('#')[0],
+                    scope: './',
+                    display: 'standalone',
+                    background_color: '#0f172a',
+                    theme_color: '#0284c7',
+                    dir: currentLang === 'en' ? 'ltr' : 'rtl',
+                    lang: currentLang,
+                    icons: [
+                        { src: iconUrl, sizes: '192x192 512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+                    ]
+                };
+
+                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const manifestUrl = URL.createObjectURL(blob);
+                const link = document.getElementById('pwa-manifest-link');
+                if (link) link.href = manifestUrl;
+
+                if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+                    const swCode = `
+                        const CACHE_NAME = 'project-docs-pwa-v1';
+                        self.addEventListener('install', (e) => {
+                            self.skipWaiting();
+                            e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(['./']).catch(() => {})));
+                        });
+                        self.addEventListener('activate', (e) => {
+                            e.waitUntil(self.clients.claim());
+                        });
+                        self.addEventListener('fetch', (e) => {
+                            if (e.request.method !== 'GET') return;
+                            e.respondWith(
+                                fetch(e.request).then((res) => {
+                                    const copy = res.clone();
+                                    caches.open(CACHE_NAME).then((c) => c.put(e.request, copy)).catch(() => {});
+                                    return res;
+                                }).catch(() => caches.match(e.request))
+                            );
+                        });
+                    `;
+                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                    const swUrl = URL.createObjectURL(swBlob);
+                    navigator.serviceWorker.register(swUrl).catch(() => {});
+                }
+            } catch (e) {}
+        }
+
+        function updateInstallButtonVisibility() {
+            const btn = document.getElementById('btn-install-header');
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+            if (btn) btn.classList.toggle('hidden', isStandalone || !deferredInstallPrompt);
+        }
+
+        async function triggerInstallApp() {
+            const dict = I18N[currentLang] || I18N.ar;
+            const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+            if (isIOS) {
+                showToast(dict.iosInstallHint, 'info');
+                return;
+            }
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                const choice = await deferredInstallPrompt.userChoice;
+                deferredInstallPrompt = null;
+                updateInstallButtonVisibility();
+                if (choice && choice.outcome === 'accepted') {
+                    showToast(currentLang === 'en' ? 'App installed!' : 'تم تثبيت التطبيق بنجاح', 'success');
+                }
+                return;
+            }
+            showToast(dict.installNotReady, 'info');
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            updateInstallButtonVisibility();
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            updateInstallButtonVisibility();
+            showToast(currentLang === 'en' ? 'App installed!' : 'تم تثبيت التطبيق بنجاح', 'success');
+        });
+
+        // ==================== INIT DATA ====================
+        function loadData() {
+            try {
+                users = JSON.parse(localStorage.getItem(KEY_USERS)) || [
+                    { id: 'u1', fullname: 'مدير النظام', username: 'admin', password: 'admin123', email: 'admin@mps-egy.com', role: 'admin' },
+                    { id: 'u2', fullname: 'أحمد مهندس موقع', username: 'engineer1', password: '123456', email: 'eng1@mps-egy.com', role: 'editor' }
+                ];
+                projects = JSON.parse(localStorage.getItem(KEY_PROJECTS)) || [
+                    {
+                        id: 'p1',
+                        name: 'محطة طاقة العاصمة الإدارية',
+                        client: 'MAS EGY',
+                        code: 'PRJ-2025-01',
+                        installDate: '2025-01-15',
+                        docs: {
+                            siteHandover: [{ id: 'f1', name: 'محضر_استلام_الموقع.pdf', date: '2024-11-10', by: 'admin' }],
+                            installationDone: [{ id: 'f2', name: 'تقرير_انهاء_التركيبات.pdf', date: '2025-01-15', by: 'engineer1' }],
+                            initialAcceptance: [],
+                            testing: [],
+                            finalAcceptance: []
+                        }
+                    }
+                ];
+                logs = JSON.parse(localStorage.getItem(KEY_LOGS)) || [
+                    { id: 'l1', text: 'تم تهيئة النظام وإضافة المشروع التجريبي', by: 'System', time: new Date().toLocaleString() }
+                ];
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem(KEY_USERS, JSON.stringify(users));
+            localStorage.setItem(KEY_PROJECTS, JSON.stringify(projects));
+            localStorage.setItem(KEY_LOGS, JSON.stringify(logs));
+        }
+
+        function addLog(text) {
+            logs.unshift({
+                id: 'l' + Date.now(),
+                text,
+                by: currentUser ? currentUser.username : 'System',
+                time: new Date().toLocaleString(currentLang === 'en' ? 'en-US' : 'ar-EG')
+            });
+            if (logs.length > 40) logs.pop();
+            saveData();
+            renderLogs();
+            if (localStorage.getItem(KEY_AUTO_EMAIL) === '1' && currentUser) {
+                const to = localStorage.getItem(KEY_EMAIL) || '';
+                if (to) {
+                    const subject = encodeURIComponent(currentLang === 'en' ? 'Live Update: Project Docs' : 'تحديث فوري: مستندات المشاريع');
+                    const body = encodeURIComponent(`${text}\n\n${buildReportText()}`);
+                    window.open(`mailto:${to}?subject=${subject}&body=${body}`, '_blank');
+                }
+            }
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            localStorage.setItem(KEY_LANG, currentLang);
+            applyLanguage();
+        }
+
+        // ==================== THEME & I18N ====================
+        function applyTheme(isDark) {
+            const root = document.documentElement;
+            root.classList.toggle('dark', Boolean(isDark));
+            localStorage.setItem(KEY_THEME, isDark ? 'dark' : 'light');
+
+            const iconClass = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+            const loginIcon = document.getElementById('login-theme-icon');
+            const headerIcon = document.getElementById('theme-icon');
+            if (loginIcon) loginIcon.className = iconClass;
+            if (headerIcon) headerIcon.className = iconClass;
+        }
+
+        function toggleTheme() {
+            const isDark = !document.documentElement.classList.contains('dark');
+            applyTheme(isDark);
+        }
+
+        function applyLanguage() {
+            const isEn = currentLang === 'en';
+            const dict = I18N[currentLang] || I18N.ar;
+
+            document.documentElement.lang = isEn ? 'en' : 'ar';
+            document.documentElement.dir = isEn ? 'ltr' : 'rtl';
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[key] !== undefined) {
+                    el.textContent = dict[key];
+                }
+            });
+
+            const searchInput = document.getElementById('search-projects');
+            if (searchInput && dict.searchPlaceholder) {
+                searchInput.placeholder = dict.searchPlaceholder;
+            }
+
+            const langLabel = isEn ? 'العربية' : 'English';
+            const headerLabel = isEn ? 'AR' : 'EN';
+            const loginLang = document.getElementById('lang-btn-login');
+            const headerLang = document.getElementById('lang-btn-header');
+            const accountLang = document.getElementById('lang-btn-account');
+            if (loginLang) loginLang.textContent = langLabel;
+            if (headerLang) headerLang.textContent = headerLabel;
+            if (accountLang) accountLang.textContent = headerLabel;
+
+            if (currentUser) {
+                renderStats();
+                renderProjects();
+                renderUsers();
+                renderProfile();
+                renderLogs();
+                updateSharePreview();
+            }
+        }
+
+        // ==================== TOAST ====================
+        function showToast(msg, type = 'info') {
+            const box = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-red-600 text-white',
+                info: 'bg-slate-900 dark:bg-slate-700 text-white'
+            };
+            const el = document.createElement('div');
+            el.className = `px-4 py-3 rounded-xl shadow-lg text-xs font-bold flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2800);
+        }
+
+        // ==================== AUTH ====================
+        function fillDemo(u, p) {
+            document.getElementById('login-username').value = u;
+            document.getElementById('login-password').value = p;
+        }
+
+        function togglePasswordVisibility(id, btn) {
+            const input = document.getElementById(id);
+            const isPass = input.type === 'password';
+            input.type = isPass ? 'text' : 'password';
+            btn.innerHTML = isPass ? '<i class="fa-solid fa-eye-slash"></i>' : '<i class="fa-solid fa-eye"></i>';
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const u = document.getElementById('login-username').value.trim();
+            const p = document.getElementById('login-password').value;
+            const remember = document.getElementById('remember-me').checked;
+            const found = users.find(x => (x.username === u || x.email === u) && x.password === p);
+            if (!found) {
+                showToast(currentLang === 'en' ? 'Invalid username or password' : 'اسم المستخدم أو كلمة المرور غير صحيحة', 'error');
+                return;
+            }
+            if (remember) {
+                localStorage.setItem(KEY_REMEMBER, JSON.stringify({ u, p }));
+            } else {
+                localStorage.removeItem(KEY_REMEMBER);
+            }
+            currentUser = found;
+            localStorage.setItem(KEY_SESSION, JSON.stringify({ id: found.id }));
+            showToast((currentLang === 'en' ? 'Welcome, ' : 'مرحباً بك، ') + found.fullname, 'success');
+            showMainApp();
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem(KEY_SESSION);
+            document.getElementById('main-app').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+        }
+
+        function showMainApp() {
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+            const isAdmin = currentUser.role === 'admin';
+            const isViewer = currentUser.role === 'viewer';
+            document.getElementById('btn-add-project').classList.toggle('hidden', isViewer);
+            document.getElementById('btn-add-user').classList.toggle('hidden', !isAdmin);
+            const savedEmail = localStorage.getItem(KEY_EMAIL) || '';
+            const emailInput = document.getElementById('default-report-email');
+            if (emailInput) emailInput.value = savedEmail;
+            const autoEmailInput = document.getElementById('auto-email-sync');
+            if (autoEmailInput) autoEmailInput.checked = localStorage.getItem(KEY_AUTO_EMAIL) === '1';
+            const savedShareUrl = localStorage.getItem(KEY_SHARE_URL) || '';
+            const shareUrlInput = document.getElementById('custom-share-url');
+            if (shareUrlInput) shareUrlInput.value = savedShareUrl;
+            applyLanguage();
+            switchTab('projects');
+        }
+
+        function openForgotModal() {
+            document.getElementById('forgot-modal').classList.remove('hidden');
+        }
+
+        function handleForgotPassword(e) {
+            e.preventDefault();
+            const q = document.getElementById('forgot-input').value.trim().toLowerCase();
+            const found = users.find(u => u.username.toLowerCase() === q || (u.email && u.email.toLowerCase() === q));
+            if (!found) {
+                showToast(currentLang === 'en' ? 'Account not found' : 'الحساب غير موجود', 'error');
+                return;
+            }
+            const newPass = 'PDS-' + Math.floor(1000 + Math.random() * 9000);
+            found.password = newPass;
+            saveData();
+            closeModal('forgot-modal');
+            const subject = encodeURIComponent(currentLang === 'en' ? 'Password Reset' : 'استعادة كلمة المرور');
+            const body = encodeURIComponent(`${currentLang === 'en' ? 'Your new password is' : 'كلمة المرور الجديدة الخاصة بك هي'}: ${newPass}\nUsername: ${found.username}`);
+            window.open(`mailto:${found.email}?subject=${subject}&body=${body}`, '_blank');
+            showToast((currentLang === 'en' ? 'New password generated: ' : 'تم توليد كلمة جديدة: ') + newPass, 'success');
+        }
+
+        // ==================== NAVIGATION ====================
+        function switchTab(tab) {
+            ['projects', 'users', 'share', 'account'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+                const dBtn = document.getElementById(`tab-btn-${t}`);
+                if (dBtn) {
+                    dBtn.className = t === tab
+                        ? 'px-4 py-1.5 rounded-lg text-sm font-bold transition flex items-center gap-2 bg-white dark:bg-slate-700 text-primary-700 dark:text-white shadow-sm'
+                        : 'px-4 py-1.5 rounded-lg text-sm font-bold transition flex items-center gap-2 text-slate-600 dark:text-slate-300';
+                }
+                const mBtn = document.getElementById(`mob-nav-${t}`);
+                if (mBtn) {
+                    mBtn.className = t === tab
+                        ? 'flex flex-col items-center justify-center gap-1 py-1 text-primary-600 dark:text-primary-400'
+                        : 'flex flex-col items-center justify-center gap-1 py-1 text-slate-500 dark:text-slate-400';
+                }
+            });
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        // ==================== FINAL ACCEPTANCE DATE HELPER ====================
+        function calcFinalDate(installDate) {
+            if (!installDate) return null;
+            const d = new Date(installDate + 'T00:00:00');
+            if (isNaN(d)) return null;
+            d.setFullYear(d.getFullYear() + 1);
+            return d.toISOString().split('T')[0];
+        }
+
+        function getProjectStatus(p) {
+            if (p.docs.finalAcceptance && p.docs.finalAcceptance.length > 0) return 'done';
+            const fDate = calcFinalDate(p.installDate);
+            if (!fDate) return 'pending';
+            const today = new Date().toISOString().split('T')[0];
+            return today >= fDate ? 'due' : 'pending';
+        }
+
+        // ==================== RENDERING ====================
+        function renderStats() {
+            const dict = I18N[currentLang];
+            let totalFiles = 0, dueCount = 0, completedCount = 0;
+            projects.forEach(p => {
+                DOC_TYPES.forEach(dt => totalFiles += (p.docs[dt.key] || []).length);
+                const st = getProjectStatus(p);
+                if (st === 'due') dueCount++;
+                if (st === 'done') completedCount++;
+            });
+            const stats = [
+                { title: dict.statProjects, value: projects.length, icon: 'fa-diagram-project', color: 'text-primary-600 dark:text-primary-400', bg: 'bg-primary-50 dark:bg-primary-900/30' },
+                { title: dict.statDocs, value: totalFiles, icon: 'fa-file-lines', color: 'text-indigo-600 dark:text-indigo-400', bg: 'bg-indigo-50 dark:bg-indigo-900/30' },
+                { title: dict.statDue, value: dueCount, icon: 'fa-bell', color: 'text-red-600 dark:text-red-400', bg: 'bg-red-50 dark:bg-red-900/30' },
+                { title: dict.statCompleted, value: completedCount, icon: 'fa-circle-check', color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-900/30' }
+            ];
+            document.getElementById('stats-grid').innerHTML = stats.map(s => `
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl ${s.bg} ${s.color} flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid ${s.icon}"></i>
+                    </div>
+                    <div>
+                        <div class="text-xl font-extrabold leading-none">${s.value}</div>
+                        <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400 mt-1">${s.title}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderProjects() {
+            const dict = I18N[currentLang];
+            const isEn = currentLang === 'en';
+            const canEdit = currentUser && currentUser.role !== 'viewer';
+            const q = (document.getElementById('search-projects').value || '').trim().toLowerCase();
+            const list = projects.filter(p =>
+                p.name.toLowerCase().includes(q) ||
+                (p.client || '').toLowerCase().includes(q) ||
+                (p.code || '').toLowerCase().includes(q)
+            );
+            const container = document.getElementById('projects-container');
+            if (!list.length) {
+                container.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400 font-bold">${dict.noProjects}</div>`;
+                return;
+            }
+            container.innerHTML = list.map(p => {
+                const fDate = calcFinalDate(p.installDate) || '---';
+                const st = getProjectStatus(p);
+                const stBadge = st === 'done'
+                    ? `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">${dict.statusDone}</span>`
+                    : st === 'due'
+                        ? `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300 animate-pulse">${dict.statusDue}</span>`
+                        : `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">${dict.statusPending}</span>`;
+
+                return `
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <h3 class="text-base font-extrabold">${p.name}</h3>
+                                ${stBadge}
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${p.client || '-'} • <span class="font-mono">${p.code || '-'}</span></p>
+                        </div>
+                        ${canEdit ? `
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button onclick="openProjectModal('${p.id}')" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-primary-600"><i class="fa-solid fa-pen text-xs"></i></button>
+                            <button onclick="deleteProject('${p.id}')" class="w-8 h-8 rounded-lg bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400"><i class="fa-solid fa-trash text-xs"></i></button>
+                        </div>` : ''}
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl">
+                        <div>
+                            <div class="text-slate-500 dark:text-slate-400">${dict.installDateLabel}</div>
+                            <div class="font-bold font-mono mt-0.5">${p.installDate || '---'}</div>
+                        </div>
+                        <div>
+                            <div class="text-slate-500 dark:text-slate-400">${dict.finalAcceptanceLabel}</div>
+                            <div class="font-bold font-mono text-primary-600 dark:text-primary-400 mt-0.5">${fDate}</div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        ${DOC_TYPES.map(dt => {
+                            const files = p.docs[dt.key] || [];
+                            return `
+                            <div class="border border-slate-100 dark:border-slate-800 rounded-xl p-2.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2 text-xs font-bold">
+                                        <i class="fa-solid ${dt.icon} ${dt.color}"></i>
+                                        <span>${isEn ? dt.en : dt.ar}</span>
+                                        <span class="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[10px]">${files.length}</span>
+                                    </div>
+                                    ${canEdit ? `
+                                    <button onclick="triggerUpload('${p.id}', '${dt.key}')" class="px-2.5 py-1 rounded-lg bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 text-[11px] font-bold hover:bg-primary-100 transition">
+                                        <i class="fa-solid fa-plus"></i> ${dict.addFileBtn}
+                                    </button>` : ''}
+                                </div>
+                                ${files.length ? `
+                                <div class="mt-2 space-y-1">
+                                    ${files.map(f => `
+                                    <div class="flex items-center justify-between text-[11px] bg-slate-50 dark:bg-slate-800/60 px-2.5 py-1.5 rounded-lg">
+                                        <span class="truncate font-semibold"><i class="fa-regular fa-file mx-1 text-slate-400"></i>${f.name}</span>
+                                        ${canEdit ? `<button onclick="deleteFile('${p.id}', '${dt.key}', '${f.id}')" class="text-red-500 hover:text-red-700 px-1"><i class="fa-solid fa-xmark"></i></button>` : ''}
+                                    </div>`).join('')}
+                                </div>` : `<div class="text-[10px] text-slate-400 mt-1">${dict.noFiles}</div>`}
+                            </div>`;
+                        }).join('')}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderUsers() {
+            const isAdmin = currentUser && currentUser.role === 'admin';
+            const roleColors = {
+                admin: 'bg-primary-100 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300',
+                editor: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
+                viewer: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+            };
+            document.getElementById('users-container').innerHTML = users.map(u => `
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="font-extrabold text-sm">${u.fullname}</div>
+                            <div class="text-xs text-slate-500 font-mono">@${u.username}</div>
+                            <div class="text-[11px] text-slate-400 mt-0.5"><i class="fa-regular fa-envelope mx-1"></i>${u.email || '-'}</div>
+                        </div>
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${roleColors[u.role] || roleColors.viewer}">${u.role}</span>
+                    </div>
+                    ${isAdmin ? `
+                    <div class="flex gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                        <button onclick="openUserModal('${u.id}')" class="flex-1 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold"><i class="fa-solid fa-pen mx-1"></i>${currentLang === 'en' ? 'Edit' : 'تعديل'}</button>
+                        ${u.id !== currentUser.id ? `<button onclick="deleteUser('${u.id}')" class="flex-1 py-1.5 rounded-lg bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 text-xs font-bold"><i class="fa-solid fa-trash mx-1"></i>${currentLang === 'en' ? 'Delete' : 'حذف'}</button>` : ''}
+                    </div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function renderProfile() {
+            if (!currentUser) return;
+            document.getElementById('profile-name').textContent = currentUser.fullname;
+            document.getElementById('profile-email').textContent = currentUser.email || '-';
+            const badge = document.getElementById('profile-role-badge');
+            badge.textContent = currentUser.role.toUpperCase();
+            badge.className = 'inline-block mt-2 px-3 py-1 rounded-full text-xs font-bold bg-primary-100 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300';
+
+            const perms = currentLang === 'en' ? [
+                { ok: true, label: 'View projects & documents' },
+                { ok: currentUser.role !== 'viewer', label: 'Add / edit projects & upload files' },
+                { ok: currentUser.role === 'admin', label: 'Manage users & permissions' }
+            ] : [
+                { ok: true, label: 'عرض المشاريع والمستندات' },
+                { ok: currentUser.role !== 'viewer', label: 'إضافة وتعديل المشاريع ورفع الملفات' },
+                { ok: currentUser.role === 'admin', label: 'إدارة المستخدمين والصلاحيات' }
+            ];
+            document.getElementById('profile-permissions-list').innerHTML = perms.map(p => `
+                <div class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 font-bold">
+                    <i class="fa-solid ${p.ok ? 'fa-circle-check text-emerald-500' : 'fa-circle-xmark text-slate-400'}"></i>
+                    <span class="${p.ok ? '' : 'text-slate-400 line-through'}">${p.label}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderLogs() {
+            document.getElementById('activity-log-container').innerHTML = logs.map(l => `
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                    <span class="font-semibold">${l.text}</span>
+                    <span class="text-[10px] text-slate-400 shrink-0">${l.by} • ${l.time}</span>
+                </div>
+            `).join('');
+        }
+
+        // ==================== CRUD: PROJECTS & FILES ====================
+        function openProjectModal(id = '') {
+            if (currentUser.role === 'viewer') return;
+            document.getElementById('proj-id').value = id;
+            const p = projects.find(x => x.id === id);
+            document.getElementById('proj-name').value = p ? p.name : '';
+            document.getElementById('proj-client').value = p ? (p.client || '') : '';
+            document.getElementById('proj-code').value = p ? (p.code || '') : '';
+            document.getElementById('proj-install-date').value = p ? (p.installDate || '') : '';
+            document.getElementById('project-modal').classList.remove('hidden');
+        }
+
+        function saveProject(e) {
+            e.preventDefault();
+            const id = document.getElementById('proj-id').value;
+            const name = document.getElementById('proj-name').value.trim();
+            const client = document.getElementById('proj-client').value.trim();
+            const code = document.getElementById('proj-code').value.trim();
+            const installDate = document.getElementById('proj-install-date').value;
+            if (id) {
+                const p = projects.find(x => x.id === id);
+                if (p) { p.name = name; p.client = client; p.code = code; p.installDate = installDate; }
+                addLog((currentLang === 'en' ? 'Updated project: ' : 'تعديل مشروع: ') + name);
+            } else {
+                projects.unshift({
+                    id: 'p' + Date.now(), name, client, code, installDate,
+                    docs: { siteHandover: [], installationDone: [], initialAcceptance: [], testing: [], finalAcceptance: [] }
+                });
+                addLog((currentLang === 'en' ? 'Added project: ' : 'إضافة مشروع: ') + name);
+            }
+            saveData();
+            closeModal('project-modal');
+            renderStats();
+            renderProjects();
+            showToast(currentLang === 'en' ? 'Project saved' : 'تم حفظ المشروع', 'success');
+        }
+
+        function deleteProject(id) {
+            const p = projects.find(x => x.id === id);
+            if (!p) return;
+            projects = projects.filter(x => x.id !== id);
+            addLog((currentLang === 'en' ? 'Deleted project: ' : 'حذف مشروع: ') + p.name);
+            saveData();
+            renderStats();
+            renderProjects();
+            showToast(currentLang === 'en' ? 'Project deleted' : 'تم حذف المشروع', 'info');
+        }
+
+        function triggerUpload(projectId, docKey) {
+            uploadTarget = { projectId, docKey };
+            document.getElementById('hidden-file-input').value = '';
+            document.getElementById('hidden-file-input').click();
+        }
+
+        function handleFileSelected(e) {
+            const file = e.target.files[0];
+            if (!file || !uploadTarget) return;
+            const p = projects.find(x => x.id === uploadTarget.projectId);
+            if (!p) return;
+            if (!p.docs[uploadTarget.docKey]) p.docs[uploadTarget.docKey] = [];
+            p.docs[uploadTarget.docKey].push({
+                id: 'f' + Date.now(),
+                name: file.name,
+                date: new Date().toISOString().split('T')[0],
+                by: currentUser.username
+            });
+            addLog((currentLang === 'en' ? 'Uploaded file: ' : 'رفع ملف: ') + file.name);
+            saveData();
+            renderStats();
+            renderProjects();
+            showToast(currentLang === 'en' ? 'File added successfully' : 'تم إضافة الملف بنجاح', 'success');
+            uploadTarget = null;
+        }
+
+        function deleteFile(projectId, docKey, fileId) {
+            const p = projects.find(x => x.id === projectId);
+            if (!p || !p.docs[docKey]) return;
+            p.docs[docKey] = p.docs[docKey].filter(f => f.id !== fileId);
+            addLog(currentLang === 'en' ? 'Deleted a file' : 'حذف ملف من المشروع');
+            saveData();
+            renderStats();
+            renderProjects();
+        }
+
+        // ==================== CRUD: USERS ====================
+        function openUserModal(id = '') {
+            if (currentUser.role !== 'admin') return;
+            document.getElementById('usr-id').value = id;
+            const u = users.find(x => x.id === id);
+            document.getElementById('usr-fullname').value = u ? u.fullname : '';
+            document.getElementById('usr-username').value = u ? u.username : '';
+            document.getElementById('usr-password').value = u ? u.password : '';
+            document.getElementById('usr-email').value = u ? (u.email || '') : '';
+            document.getElementById('usr-role').value = u ? u.role : 'editor';
+            document.getElementById('user-modal').classList.remove('hidden');
+        }
+
+        function saveUser(e) {
+            e.preventDefault();
+            const id = document.getElementById('usr-id').value;
+            const fullname = document.getElementById('usr-fullname').value.trim();
+            const username = document.getElementById('usr-username').value.trim();
+            const password = document.getElementById('usr-password').value;
+            const email = document.getElementById('usr-email').value.trim();
+            const role = document.getElementById('usr-role').value;
+            if (id) {
+                const u = users.find(x => x.id === id);
+                if (u) { u.fullname = fullname; u.username = username; u.password = password; u.email = email; u.role = role; }
+                addLog((currentLang === 'en' ? 'Updated user: ' : 'تعديل مستخدم: ') + username);
+            } else {
+                users.push({ id: 'u' + Date.now(), fullname, username, password, email, role });
+                addLog((currentLang === 'en' ? 'Added user: ' : 'إضافة مستخدم: ') + username);
+            }
+            saveData();
+            closeModal('user-modal');
+            renderUsers();
+            showToast(currentLang === 'en' ? 'User saved' : 'تم حفظ بيانات المستخدم', 'success');
+        }
+
+        function deleteUser(id) {
+            if (id === currentUser.id) return;
+            users = users.filter(x => x.id !== id);
+            saveData();
+            renderUsers();
+            showToast(currentLang === 'en' ? 'User deleted' : 'تم حذف المستخدم', 'info');
+        }
+
+        // ==================== SHARE & EMAIL ====================
+        function saveReportEmail() {
+            const email = document.getElementById('default-report-email').value.trim();
+            localStorage.setItem(KEY_EMAIL, email);
+            showToast(currentLang === 'en' ? 'Email saved' : 'تم حفظ البريد الإلكتروني', 'success');
+        }
+
+        function toggleAutoEmailSync() {
+            const enabled = document.getElementById('auto-email-sync').checked;
+            localStorage.setItem(KEY_AUTO_EMAIL, enabled ? '1' : '0');
+            const email = (document.getElementById('default-report-email').value || localStorage.getItem(KEY_EMAIL) || '').trim();
+            if (enabled && !email) {
+                showToast(currentLang === 'en' ? 'Enter a recipient email first' : 'يرجى إدخال البريد المستلم أولاً', 'error');
+            } else {
+                showToast(enabled ? (currentLang === 'en' ? 'Auto email sync ON' : 'تم تفعيل التحديث المستمر عبر البريد') : (currentLang === 'en' ? 'Auto email sync OFF' : 'تم إيقاف التحديث التلقائي'), 'info');
+            }
+        }
+
+        function saveShareUrl() {
+            const url = document.getElementById('custom-share-url').value.trim();
+            localStorage.setItem(KEY_SHARE_URL, url);
+            updateSharePreview();
+            showToast(currentLang === 'en' ? 'Share URL saved' : 'تم حفظ رابط المشاركة', 'success');
+        }
+
+        function encodeShareSnapshot() {
+            try {
+                const payload = JSON.stringify({ updatedAt: new Date().toISOString(), projects, logs: logs.slice(0, 10) });
+                const bytes = new TextEncoder().encode(payload);
+                let bin = '';
+                bytes.forEach(b => bin += String.fromCharCode(b));
+                return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function applySnapshotFromHash() {
+            try {
+                const hash = window.location.hash || '';
+                const match = hash.match(/share=([A-Za-z0-9\-_]+)/);
+                if (!match) return;
+                let b64 = match[1].replace(/-/g, '+').replace(/_/g, '/');
+                while (b64.length % 4) b64 += '=';
+                const bin = atob(b64);
+                const bytes = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                const parsed = JSON.parse(new TextDecoder().decode(bytes));
+                if (Array.isArray(parsed.projects)) {
+                    projects = parsed.projects;
+                    if (Array.isArray(parsed.logs)) logs = parsed.logs;
+                    saveData();
+                    showToast(currentLang === 'en' ? 'Shared data loaded' : 'تم تحميل البيانات من رابط المشاركة', 'success');
+                }
+            } catch (e) {}
+        }
+
+        function getValidShareUrl() {
+            const custom = (document.getElementById('custom-share-url')?.value || localStorage.getItem(KEY_SHARE_URL) || '').trim();
+            const base = custom || ((window.location.href || '').startsWith('http://') || (window.location.href || '').startsWith('https://') ? window.location.href.split('#')[0] : '');
+            if (!base) return '';
+            const includeSnap = document.getElementById('include-snapshot-link') ? document.getElementById('include-snapshot-link').checked : true;
+            if (!includeSnap) return base;
+            const snap = encodeShareSnapshot();
+            return snap ? `${base}#share=${snap}` : base;
+        }
+
+        function updateSharePreview() {
+            const preview = document.getElementById('share-link-preview');
+            const status = document.getElementById('share-link-status');
+            if (!preview || !status) return;
+            const dict = I18N[currentLang] || I18N.ar;
+            const url = getValidShareUrl();
+            if (url) {
+                preview.value = url;
+                status.textContent = dict.linkReady;
+                status.className = 'px-2 py-0.5 rounded-full text-[10px] bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300';
+            } else {
+                preview.value = '';
+                preview.placeholder = currentLang === 'en' ? 'Enter your hosted URL above (e.g. https://your-site.netlify.app)' : 'أدخل رابط الصفحة بعد رفعها على استضافة بالأعلى';
+                status.textContent = dict.linkNeedsHost;
+                status.className = 'px-2 py-0.5 rounded-full text-[10px] bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300';
+            }
+        }
+
+        function buildReportText() {
+            const isEn = currentLang === 'en';
+            const lines = [];
+            lines.push(isEn ? 'Project Documents Report' : 'تقرير مستندات المشاريع');
+            lines.push('------------------------');
+            projects.forEach(p => {
+                const fDate = calcFinalDate(p.installDate) || '---';
+                let fileCount = 0;
+                DOC_TYPES.forEach(dt => fileCount += (p.docs[dt.key] || []).length);
+                lines.push(`${p.name} (${p.code || '-'}) | ${p.client || '-'} | ${isEn ? 'Files' : 'الملفات'}: ${fileCount} | ${isEn ? 'Final' : 'النهائي'}: ${fDate}`);
+            });
+            return lines.join('\n');
+        }
+
+        function copyTextFallback(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            ta.remove();
+        }
+
+        function copyShareLink() {
+            const url = getValidShareUrl();
+            if (!url) {
+                showToast(currentLang === 'en' ? 'Please enter your hosted URL first' : 'يرجى إدخال رابط الصفحة بعد رفعها على استضافة أولاً', 'error');
+                return;
+            }
+            copyTextFallback(url);
+            showToast(currentLang === 'en' ? 'Share link copied' : 'تم نسخ رابط المشاركة', 'success');
+        }
+
+        function copyReportText() {
+            const url = getValidShareUrl();
+            const text = buildReportText() + (url ? `\n\n${url}` : '');
+            copyTextFallback(text);
+            showToast(currentLang === 'en' ? 'Report copied' : 'تم نسخ التقرير', 'success');
+        }
+
+        function shareWhatsApp() {
+            const url = getValidShareUrl();
+            const text = encodeURIComponent(buildReportText() + (url ? `\n\n${url}` : ''));
+            window.open(`https://wa.me/?text=${text}`, '_blank');
+        }
+
+        function sendEmailSummary() {
+            const to = document.getElementById('default-report-email').value.trim() || localStorage.getItem(KEY_EMAIL) || '';
+            const url = getValidShareUrl();
+            const subject = encodeURIComponent(currentLang === 'en' ? 'Project Documents Report' : 'تقرير مستندات المشاريع');
+            const body = encodeURIComponent(buildReportText() + (url ? `\n\n${currentLang === 'en' ? 'Open Page:' : 'رابط الصفحة:'}\n${url}` : ''));
+            window.open(`mailto:${to}?subject=${subject}&body=${body}`, '_blank');
+        }
+
+        async function nativeShare() {
+            const url = getValidShareUrl();
+            const text = buildReportText();
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: currentLang === 'en' ? 'Project Docs' : 'مستندات المشاريع',
+                        text,
+                        url: url || undefined
+                    });
+                    return;
+                } catch (e) {}
+            }
+            copyReportText();
+        }
+
+        // ==================== MASTER PC FILE SYNC ====================
+        function exportMasterFile() {
+            try {
+                const payload = {
+                    version: 2,
+                    exportedAt: new Date().toISOString(),
+                    users,
+                    projects,
+                    logs
+                };
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `project-docs-master-${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+                addLog(currentLang === 'en' ? 'Exported master JSON file' : 'تم حفظ الملف الرئيسي (JSON)');
+                showToast(currentLang === 'en' ? 'Master file saved' : 'تم حفظ الملف الرئيسي بنجاح', 'success');
+            } catch (e) {
+                showToast(currentLang === 'en' ? 'Export failed' : 'تعذر حفظ الملف الرئيسي', 'error');
+            }
+        }
+
+        function triggerImportMasterFile() {
+            const input = document.getElementById('master-json-input');
+            if (!input) return;
+            input.value = '';
+            input.click();
+        }
+
+        function handleMasterFileImport(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const parsed = JSON.parse(String(reader.result || '{}'));
+                    if (Array.isArray(parsed.projects)) projects = parsed.projects;
+                    if (Array.isArray(parsed.users) && parsed.users.length) users = parsed.users;
+                    if (Array.isArray(parsed.logs)) logs = parsed.logs;
+                    saveData();
+                    renderStats();
+                    renderProjects();
+                    renderUsers();
+                    renderLogs();
+                    updateSharePreview();
+                    showToast(currentLang === 'en' ? 'Master file imported' : 'تم استيراد البيانات من الملف الرئيسي', 'success');
+                } catch (err) {
+                    showToast(currentLang === 'en' ? 'Invalid JSON file' : 'ملف JSON غير صالح', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // ==================== BOOTSTRAP ====================
+        window.onload = () => {
+            setupPWA();
+            updateInstallButtonVisibility();
+            loadData();
+            applySnapshotFromHash();
+            applyTheme(localStorage.getItem(KEY_THEME) === 'dark');
+            applyLanguage();
+            try {
+                const ses = JSON.parse(localStorage.getItem(KEY_SESSION));
+                if (ses && ses.id) {
+                    const u = users.find(x => x.id === ses.id);
+                    if (u) { currentUser = u; showMainApp(); }
+                }
+            } catch (e) {}
+        };
+    </script>
+</body>
+</html>
